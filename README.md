@@ -32,19 +32,20 @@ The tray menu also shows your running fix count and streak, and has a "Pause for
 
 ## Architecture
 
-```
-[Any app on your laptop]
-   ↑ underline overlay        ↑ surgical fixes (UIA range select + replace)
-   |                          |
-[QuillKey tray app] ── UI Automation reads the focused field's full text
-   |        └─ keyboard monitor → instant autocorrect on word completion
-   ↓
-[FastAPI backend — localhost:8765]
-     ↙          ↘
-[LanguageTool]   [Ollama]
- (Docker, 8010)   grammar/spell    clarity, tone, rewrites
-     ↘          ↙
-   merged suggestions → SQLite (sessions, accepted fixes, stats)
+```mermaid
+flowchart TD
+    A["Any app: Word, Slack, browsers, Discord"] -->|"UI Automation reads the focused field"| T["QuillKey tray app"]
+    T -->|"underline overlay + floating dot"| A
+    T -->|"surgical fixes: UIA range select + replace"| A
+    K["Global typing monitor"] -->|"instant autocorrect on word completion"| T
+    T -->|"HTTP, no Origin header"| B
+    X["Chrome extension (optional)"] -->|"chrome-extension:// origin"| B
+    W["Any other web page"] -.->|"403 / WebSocket closed 1008"| B
+    B["FastAPI backend, 127.0.0.1:8765<br/>origin guard"] --> L["LanguageTool in Docker, 127.0.0.1:8010<br/>grammar + spelling"]
+    B --> O["Ollama, local LLM<br/>clarity, tone, rewrites"]
+    L --> M["Merged suggestions"]
+    O --> M
+    M --> D[("SQLite: sessions, accepted fixes, stats")]
 ```
 
 ## Prerequisites
