@@ -1,5 +1,14 @@
 # 🪶 QuillKey
 
+<p>
+  <img src="https://img.shields.io/badge/platform-Windows-0078D4?logo=windows&logoColor=white" alt="Windows"/>
+  <img src="https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white" alt="Python 3.11+"/>
+  <img src="https://img.shields.io/badge/backend-FastAPI-009688?logo=fastapi&logoColor=white" alt="FastAPI"/>
+  <img src="https://img.shields.io/badge/grammar-LanguageTool-1E3A8A" alt="LanguageTool"/>
+  <img src="https://img.shields.io/badge/LLM-Ollama%20(local)-000000?logo=ollama&logoColor=white" alt="Ollama"/>
+  <img src="https://img.shields.io/badge/data-never%20leaves%20localhost-16A34A" alt="Local only"/>
+</p>
+
 A private, system-wide writing assistant for Windows — the Grammarly experience, running **100% on your machine**. Grammar and spelling from a local LanguageTool server, style coaching and AI rewrites from a local LLM via Ollama. No subscription, no API keys, no data ever leaving localhost.
 
 QuillKey uses the same architecture as Grammarly Desktop: **Windows UI Automation** reads the text field you're working in (in any app — Word, Notepad, browsers, Discord, Slack), so it sees your whole text including what was there before you started typing.
@@ -94,3 +103,8 @@ quillkey/
 ├── start.bat                # one-click launcher
 └── README.md
 ```
+
+## Author
+
+Built by **Yoshwan Pathipati**, software engineer focused on cloud security and AI.
+[LinkedIn](https://www.linkedin.com/in/yoshwan-pathipati) · [GitHub](https://github.com/YoshwanPathipati) · [Portfolio](https://yoshwanpathipati.com)
