@@ -3,7 +3,7 @@ services:
     image: erikvl87/languagetool
     container_name: local-grammarly-lt
     ports:
-      - "8010:8010"
+      - "127.0.0.1:8010:8010"  # localhost only, not the LAN
     environment:
       - Java_Xms=256m
       - Java_Xmx=768m

@@ -1,6 +1,8 @@
 # 🪶 QuillKey
 
 <p>
+  <a href="https://github.com/YoshwanPathipati/quillkey/actions/workflows/ci.yml"><img src="https://github.com/YoshwanPathipati/quillkey/actions/workflows/ci.yml/badge.svg" alt="CI"/></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License"/></a>
   <img src="https://img.shields.io/badge/platform-Windows-0078D4?logo=windows&logoColor=white" alt="Windows"/>
   <img src="https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white" alt="Python 3.11+"/>
   <img src="https://img.shields.io/badge/backend-FastAPI-009688?logo=fastapi&logoColor=white" alt="FastAPI"/>
@@ -11,7 +13,7 @@
 
 A private, system-wide writing assistant for Windows — the Grammarly experience, running **100% on your machine**. Grammar and spelling from a local LanguageTool server, style coaching and AI rewrites from a local LLM via Ollama. No subscription, no API keys, no data ever leaving localhost.
 
-QuillKey uses the same architecture as Grammarly Desktop: **Windows UI Automation** reads the text field you're working in (in any app — Word, Notepad, browsers, Discord, Slack), so it sees your whole text including what was there before you started typing.
+Like Grammarly Desktop, QuillKey uses **Windows UI Automation**: it reads the text field you're working in (in any app — Word, Notepad, browsers, Discord, Slack), so it sees your whole text including what was there before you started typing.
 
 ## What it does
 
@@ -68,7 +70,8 @@ An in-browser variant with a full sidebar (live writing metrics, coach tab with 
 
 ## Privacy
 
-- Everything runs on localhost; no external calls, ever.
+- Everything runs on localhost, with no network calls at runtime.
+- The backend only accepts requests from the QuillKey desktop app and extension; other websites in your browser cannot query it (see [SECURITY.md](SECURITY.md)). LanguageTool is bound to `127.0.0.1`, not your LAN.
 - The typing monitor skips windows whose title mentions "password".
 - Terminals and code editors (Windows Terminal, VS Code, JetBrains, …) are excluded — QuillKey won't touch your code.
 - Text buffers live in RAM only; SQLite stores just error/fix pairs for the Coach stats.
@@ -101,6 +104,8 @@ quillkey/
 ├── extension/               # optional Chrome extension
 ├── docker-compose.yml       # LanguageTool (port 8010)
 ├── start.bat                # one-click launcher
+├── tests/                   # pytest: origin guard for the localhost API
+├── SECURITY.md              # threat model: localhost services vs browser origins
 └── README.md
 ```
 

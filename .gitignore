@@ -21,3 +21,5 @@ Thumbs.db
 # Logs / temp
 *.log
 nul
+.pytest_cache/
+__pycache__/

@@ -8,8 +8,9 @@ import asyncio
 import logging
 
 import httpx
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 import database
@@ -23,13 +24,32 @@ log = logging.getLogger("quillkey")
 
 app = FastAPI(title="QuillKey")
 
-# The Chrome extension calls from a chrome-extension:// origin.
+# Who may talk to this localhost service:
+#   - the desktop app (httpx, sends no Origin header)
+#   - the QuillKey Chrome extension (Origin: chrome-extension://<id>)
+# Any other Origin means a web page in the user's browser is trying to reach
+# localhost:8765. Those requests are refused outright, so a site you visit
+# cannot read /history or drive the local LLM. See SECURITY.md.
+EXTENSION_ORIGIN_PREFIX = "chrome-extension://"
+
+
+def origin_allowed(origin: str | None) -> bool:
+    return origin is None or origin.startswith(EXTENSION_ORIGIN_PREFIX)
+
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origin_regex=r"^chrome-extension://[a-p]{32}$",
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
 )
+
+
+@app.middleware("http")
+async def reject_web_origins(request: Request, call_next):
+    if not origin_allowed(request.headers.get("origin")):
+        return JSONResponse({"detail": "Forbidden origin"}, status_code=403)
+    return await call_next(request)
 
 VALID_MODES = {"academic", "professional", "creative", "social"}
 
@@ -186,6 +206,10 @@ async def health() -> dict:
 async def websocket_endpoint(ws: WebSocket) -> None:
     """Real-time checking. Client sends CheckRequest-shaped JSON; each
     message supersedes the previous one (stale checks are cancelled)."""
+    # Browsers don't apply CORS to WebSockets, so the origin check is manual.
+    if not origin_allowed(ws.headers.get("origin")):
+        await ws.close(code=1008)
+        return
     await ws.accept()
     pending: asyncio.Task | None = None
 
