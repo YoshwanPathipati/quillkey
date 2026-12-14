@@ -34,18 +34,18 @@ The tray menu also shows your running fix count and streak, and has a "Pause for
 
 ```mermaid
 flowchart TD
-    A["Any app: Word, Slack, browsers, Discord"] -->|"UI Automation reads the focused field"| T["QuillKey tray app"]
+    A["Any app<br/>Word, Slack, browsers, Discord"] -->|"UI Automation reads the focused field"| T["QuillKey tray app"]
     T -->|"underline overlay + floating dot"| A
-    T -->|"surgical fixes: UIA range select + replace"| A
+    T -->|"surgical fixes via UIA range replace"| A
     K["Global typing monitor"] -->|"instant autocorrect on word completion"| T
     T -->|"HTTP, no Origin header"| B
-    X["Chrome extension (optional)"] -->|"chrome-extension:// origin"| B
+    X["Chrome extension (optional)"] -->|"extension origin"| B
     W["Any other web page"] -.->|"403 / WebSocket closed 1008"| B
-    B["FastAPI backend, 127.0.0.1:8765<br/>origin guard"] --> L["LanguageTool in Docker, 127.0.0.1:8010<br/>grammar + spelling"]
+    B["FastAPI backend on localhost 8765<br/>origin guard"] --> L["LanguageTool in Docker, localhost 8010<br/>grammar and spelling"]
     B --> O["Ollama, local LLM<br/>clarity, tone, rewrites"]
     L --> M["Merged suggestions"]
     O --> M
-    M --> D[("SQLite: sessions, accepted fixes, stats")]
+    M --> D[("SQLite<br/>sessions, accepted fixes, stats")]
 ```
 
 ## Prerequisites
